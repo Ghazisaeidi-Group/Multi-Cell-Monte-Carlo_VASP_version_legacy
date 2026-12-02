@@ -1,0 +1,6 @@
+MPI_VASP    = mpiexec YOU_VASP_EXECUTABLE
+TEMPERATURE = 1500.0
+FLIP_STEP   = 5
+INITIAL_C = 14 13 14 13
+N_CELL = 4
+MC_moves_before_relaxation = 25

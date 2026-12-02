@@ -1,0 +1,57 @@
+##How to run it?##
+
+Prerequisite 
+	Pymatgen
+
+
+Put these files in a folder:
+         mc2.py                                                                      # This is the main program
+         OSCAR                                                                       # This File is in the format as the POSCAR. It must include all elements in the system.
+         POTCAR                                                                      # It must contain all elements
+         POSCAR (redundant but required), POSCAR_1, POSCAR_2 … POSCAR_n              # These are the POSCAR files for your system.
+         KPOINTS, KPOINTS_1, KPOINTS_2, … KPOINTS_n                                  # These are the KPOINTS files for each cell. They can be different
+         INCAR_RELAX                                                                 # this is the INCAR for the full relaxation. Currently all the cells use this same relaxation INCAR file.
+         INCAR_1, INCAR_2, ... :                                                     # These INCAR files are for the MC steps without relaxation for each cell. They can have different settings. 
+                                                                                     # NSW in these files are set to 0. Additionally, ISYM is set to 0 to avoid potential errors.
+         mc2.in             # This file contains several input parameters, including
+                                # a. MPI_VASP: the vasp executable path
+                                # b. TEMPERATURE: MC temperature
+                                # c. FLIP_STEP: the interval between flip in just one cell and flip in all cells
+                                # d. INITIAL_C: The overall composition of the whole system
+                                # e. N_CELL: number of cells you have
+                                # f. MC_moves_before_relaxation: This is the setting for the consecutive MC moves before a full relaxation.
+
+Run it
+	python mc2.py          # Or submit it to the super computer platform
+
+Optional
+	After the mc2.py run is finished. The mc_edwin.py can be used to calculate the chemical potential difference of each elemental pairs for each simulation cell. It will create a folder called chemical_potential_test and all the calculation is one step calculation (without relaxation). The chemical potential differences are saved as dmu_cellid.txt files in the chemical_potential_test folder and also as dmu_step_cellid.txt in the main folder.
+
+
+
+## Some settings in the main program ##
+There are currently  5 modes to flip/swap
+	1. flip_all (line411)            # flip in all cells
+	2. flip_cell_x (line447)         # flip in the X-th cell ()
+				               #The cell is chosen using the function choose_cell_x (function is located at line 385, and usage at line 452). 
+							#This function has an optional 2nd input that enables it to choose randomly from all cells. 
+							#If the ratio of all the cell is 0, the function will also choose randomly from all cells.
+							#Otherwise the choice of cells is based on their molar fractions.
+	3. Intraswap (line502)           # swap in one random cell.It utilize the choose_cell_x function too (line 507)
+	4. Interswap (line544)           # swap between two different cells.     (This move is currently NOT used and may cause bug)
+	5. flip_alt (line489)            # this mode chooses between intraswap and flip_cell_x with a 50% probability.
+                                           (Settings for flip_alt can be changed at line 490 - line 500)
+  
+ At line 733-737, the choices of the above modes can be changed.
+	
+
+## OUTPUTS ## 
+
+      Files.tar.    # This file contains the POSCAR CONTCAR OSZICAR and vasp.out files from the accepted steps. (Can be changed at line 343).
+      Results       # The energy, composition, molar fraction, acceptance probability of ACCEPTED steps are stored here.
+      Rejected.     # Similar as Results but for REJECTED steps.
+      recording.    # All the moves are recorded in it including the cells that are worked on, the elements that are flipped and if the moves are accepted or not.
+      Logs.         # Contains the timestamp of each step as well as some error messages
+	
+
+
